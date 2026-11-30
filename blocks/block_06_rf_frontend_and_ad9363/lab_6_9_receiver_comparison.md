@@ -83,6 +83,24 @@ ENOB_system = (SINAD - 1.76) / 6.02
 This is an end-to-end receiver result, not a datasheet characterization of the
 standalone ADC.
 
+### Reading the FFT power metrics
+
+A unit-magnitude complex tone corresponds to 0 dBFS. The script removes the
+record mean and applies a symmetric Hann window before computing the two-sided
+PSD. For a window `w`, the density in each bin is
+`S[k] = |FFT((x - mean(x)) * w)[k]|² / (Fs * sum(w²))` in FS²/Hz.
+Multiply by `fft_bin_width_hz = Fs/N` before summing bins in linear units.
+The JSON field `full_band_ac_power_dbfs` reports that sum across the entire
+sampled band, in dBFS. By Parseval it equals
+`10 log10(sum(|x - mean(x)|² w²) / sum(w²))`. The time-domain field
+`rms_level_dbfs` includes DC and weights all samples equally.
+
+For 4,096 samples at 1 MS/s the bin spacing is 244.14 Hz. The noise bandwidth
+of one Hann filter, `window_enbw_hz = Fs * sum(w²) / sum(w)²`, is 366.30 Hz.
+An on-bin complex tone of magnitude 0.25 gives −12.04 dBFS integrated power.
+Run `python -m pytest -q tests/test_block6_receiver_comparison.py -k full_band_psd`
+to check the normalization with DC, a tone, a burst and noise.
+
 ## Why equal settings matter
 
 Before recording, document and keep fixed:
