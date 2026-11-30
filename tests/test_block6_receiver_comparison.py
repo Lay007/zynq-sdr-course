@@ -78,6 +78,36 @@ def test_analyze_tone_detects_frequency_and_reports_positive_dynamic_range() -> 
     assert float(ad936x_metrics["noise_density_dbfs_hz"]) < float(rtl_metrics["noise_density_dbfs_hz"])
 
 
+@pytest.mark.parametrize("count", [4095, 4096])
+def test_full_band_psd_matches_windowed_ac_power(count: int) -> None:
+    rng = np.random.default_rng(98)
+    n = np.arange(count)
+    tone = 0.25 * np.exp(2j * np.pi * n / 8)
+    # A finite burst outside the analysis band makes both window weighting
+    # and full-band integration observable independently of the tone.
+    burst = (n < count // 4) * 0.2 * np.exp(-2j * np.pi * n * 3 / 8)
+    iq = 0.3 + tone + burst + 0.01 * (rng.normal(size=count) + 1j * rng.normal(size=count))
+    window = np.hanning(count)
+    expected_ac = np.average(abs(iq - iq.mean()) ** 2, weights=window**2)
+
+    def measure(fs: float):
+        return analyze_tone(
+            iq, fs, fs / 8, analysis_bandwidth_hz=fs / 2,
+            tone_search_span_hz=fs / 64, nominal_bits=12,
+        )
+
+    first, second = measure(1e6), measure(2e6)
+    for fs, metrics in [(1e6, first), (2e6, second)]:
+        assert metrics["full_band_ac_power_dbfs"] == pytest.approx(10 * np.log10(expected_ac), abs=1e-10)
+        assert metrics["rms_level_dbfs"] == pytest.approx(10 * np.log10(np.mean(abs(iq) ** 2)), abs=1e-10)
+        assert metrics["fft_bin_width_hz"] == pytest.approx(fs / count)
+        # Exact bandwidth for the symmetric Hann used in this lab.
+        assert metrics["window_enbw_hz"] == pytest.approx(1.5 * fs / (count - 1))
+    assert second["noise_density_dbfs_hz"] - first["noise_density_dbfs_hz"] == pytest.approx(
+        -10 * np.log10(2), abs=1e-10
+    )
+
+
 def test_build_payload_separates_native_and_same_resolution_comparisons() -> None:
     rtl_metrics = {"sinad_db": 30.0, "sfdr_db": 40.0, "noise_density_dbfs_hz": -100.0}
     native_metrics = {"sinad_db": 45.0, "sfdr_db": 60.0, "noise_density_dbfs_hz": -120.0}
