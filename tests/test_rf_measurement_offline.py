@@ -9,10 +9,21 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "blocks/block_03_dsp_basics/python"))
 sys.path.insert(0, str(ROOT / "blocks/block_06_rf_frontend_and_ad9363/python"))
+sys.path.insert(0, str(ROOT / "tools"))
 
 from lab_3_1_fft_resolution import experiment  # noqa: E402
 from lab_3_1_fft_windows import spectrum_dbfs  # noqa: E402
 from lab_6_11_calibration_sweep import analyze, synthetic_manifest  # noqa: E402
+from run_all_labs import LABS  # noqa: E402
+
+
+def test_lab_runner_entries_have_callable_validators_and_artifact_paths():
+    for lab in LABS:
+        assert all(isinstance(path, str) for path in lab.expected_artifacts), lab.name
+        assert lab.validator is None or callable(lab.validator), lab.name
+    resolution = [lab for lab in LABS if "lab_3_1_fft_resolution.py" in " ".join(lab.command)]
+    assert len(resolution) == 1
+    assert "docs/assets/lab31_resolution.json" in resolution[0].expected_artifacts
 
 
 def test_padding_preserves_record_spectrum_and_window_bandwidth():

@@ -219,7 +219,6 @@ LABS: list[LabCommand] = [
     LabCommand(
         "Block 3 / Lab 3.1 FFT windows and spectral leakage",
         [sys.executable, "blocks/block_03_dsp_basics/python/lab_3_1_fft_windows.py"],
-        [sys.executable, "blocks/block_03_dsp_basics/python/lab_3_1_fft_resolution.py"],
         [
             "docs/assets/lab31_fft_windows_leakage.png",
             "docs/assets/lab31_fft_windows_metrics.json",
@@ -420,6 +419,15 @@ LABS: list[LabCommand] = [
             "docs/assets/lab117_axi_lite_bringup_mock.json",
         ],
         validate_lab117,
+    ),
+    LabCommand(
+        "Block 3 / Lab 3.1 FFT padding and observation time",
+        [sys.executable, "blocks/block_03_dsp_basics/python/lab_3_1_fft_resolution.py"],
+        [
+            "docs/assets/lab31_resolution.json",
+            "docs/assets/lab31_resolution_en.png",
+            "docs/assets/lab31_resolution_ru.png",
+        ],
     ),
 ]
 
