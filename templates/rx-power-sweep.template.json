@@ -1,0 +1,38 @@
+{
+  "evidence": "measured",
+  "configuration": {
+    "device": "FILL_BOARD_ID",
+    "firmware": "FILL_IMAGE_HASH",
+    "frequency_hz": 915000000,
+    "sample_rate_hz": 1000000,
+    "bandwidth_hz": 500000,
+    "rx_gain_db": 30,
+    "gain_mode": "manual",
+    "reference_plane": "FILL_DUT_CONNECTOR",
+    "level_basis": "relative",
+    "iq_format": "ci16",
+    "stored_bits": 12,
+    "recorded_utc": "FILL_UTC",
+    "waveform": "FILL_TONE_OFFSET_AND_SOURCE",
+    "attenuation_db": null,
+    "instruments": "FILL_SOURCE_AND_CALIBRATION_RECORD"
+  },
+  "common_standard_uncertainty_db": null,
+  "points": [
+    {
+      "input_level_dbm": null,
+      "iq_path": "capture-0.ci16",
+      "fit": false
+    },
+    {
+      "input_level_dbm": null,
+      "iq_path": "capture-1.ci16",
+      "fit": false
+    },
+    {
+      "input_level_dbm": null,
+      "iq_path": "capture-2.ci16",
+      "fit": false
+    }
+  ]
+}

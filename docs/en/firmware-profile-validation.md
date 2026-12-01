@@ -20,6 +20,8 @@ Keep `archive_status`, `boot_tested`, `rf_measured` and `currently_deployed` sep
 An old deployment record does not identify the image running today.
 Operator-supplied board/profile names are declarations, not automatic detection.
 
+The archive commands below use the implementation branch of [artifact PR #1](https://github.com/Lay007/zynq-sdr-course-artifacts/pull/1), `codex/issue-81-firmware-validation`, while that PR awaits merge. Confirm the checkout revision before running them.
+
 ## Archive candidates
 
 The private artifact repository owns the manifest references, checksums, registry

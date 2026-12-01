@@ -20,13 +20,19 @@ This matrix shows what each course block should contain before it can be conside
 | 03. DSP basics | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | 🟡 |
 | 04. Simulink and fixed-point | 🟡 | N/A | 🟡 | ⬜ | 🟡 | 🟡 | ⬜ | 🟡 | 🟡 |
 | 05. FPGA / HDL flow | 🟡 | 🟡 | ⬜ | ⬜ | 🟡 | ✅ | ⬜ | 🟡 | 🟡 |
-| 06. RF frontend and AD9363 | 🟡 | 🟡 | ⬜ | ⬜ | N/A | ⬜ | 🟡 | 🟡 | 🟡 |
+| 06. RF frontend and AD9363 | 🟡 | 🟡 | ⬜ | ⬜ | N/A | 🟡 | 🟡 | 🟡 | 🟡 |
 | 07. TX/RX chains | 🟡 | 🟡 | ⬜ | ⬜ | 🟡 | ⬜ | 🟡 | 🟡 | 🟡 |
-| 08. Modulation and synchronization | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | ⬜ | 🟡 | 🟡 |
+| 08. Modulation and synchronization | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | 09. Recording and analysis tools | 🟡 | ✅ | 🟡 | ⬜ | N/A | N/A | 🟡 | ✅ | 🟡 |
 | 10. KiCad and basic electronics | 🟡 | N/A | N/A | N/A | N/A | N/A | 🟡 | ⬜ | 🟡 |
 | 11. Integrated SDR project | 🟡 | ✅ | 🟡 | ⬜ | 🟡 | ✅ | 🟡 | 🟡 | ✅ |
 | 12. Final projects | 🟡 | N/A | N/A | N/A | N/A | 🟡 | 🟡 | ⬜ | 🟡 |
+
+## Evidence updates, 2026-12-01
+
+- Block 05 includes the [FIR architecture comparison](en/labs/lab-5-13-fir-architectures.md). Its routed table records positive setup slack and negative hold slack for all three variants; hold closure remains open.
+- Block 06 includes the [Lab 6.12 event analyzer and AXI-Lite RTL monitor](en/labs/lab-6-12-agc-overload-monitor.md). Synthetic analysis and RTL tests exist. Physical event-pin routing and the extended overload experiment require board evidence.
+- Block 08 includes the [OFDM DMA fabric loopback](https://github.com/Lay007/zynq-sdr-course/blob/main/reports/hardware/ofdm-dma-fabric-loopback-20261014.md), with 3,072,000 compared bits and zero errors. The built radio image still needs RF validation under [#48](https://github.com/Lay007/zynq-sdr-course/issues/48). The block also links measured BPSK results in Lab 8.15.
 
 ## Interpretation notes
 
