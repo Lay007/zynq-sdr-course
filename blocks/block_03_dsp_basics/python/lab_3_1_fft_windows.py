@@ -55,9 +55,11 @@ def tone(bin_index: float, n: int = N, amplitude: float = 1.0) -> np.ndarray:
     return amplitude * np.exp(1j * 2.0 * np.pi * bin_index * k / n)
 
 
-def spectrum_dbfs(x: np.ndarray, w: np.ndarray) -> np.ndarray:
+def spectrum_dbfs(x: np.ndarray, w: np.ndarray, nfft: int | None = None) -> np.ndarray:
     """Amplitude spectrum normalised so a full-scale tone on a bin reads 0 dBFS."""
-    spec = np.fft.fft(x * w) / np.sum(w)
+    if nfft is not None and nfft < len(x):
+        raise ValueError("nfft must retain the full acquired record")
+    spec = np.fft.fft(x * w, n=nfft) / np.sum(w)
     return 20.0 * np.log10(np.maximum(np.abs(spec), 1e-15))
 
 

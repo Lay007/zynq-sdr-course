@@ -1,0 +1,35 @@
+{
+  "evidence": "synthetic",
+  "sample_rate_hz": 4096,
+  "tones_hz": [
+    1000,
+    1012
+  ],
+  "window": "symmetric Hann",
+  "cases": [
+    {
+      "name": "short",
+      "samples": 256,
+      "nfft": 256,
+      "duration_s": 0.0625,
+      "grid_spacing_hz": 16.0,
+      "enbw_hz": 24.094117647058823
+    },
+    {
+      "name": "short_padded",
+      "samples": 256,
+      "nfft": 2048,
+      "duration_s": 0.0625,
+      "grid_spacing_hz": 2.0,
+      "enbw_hz": 24.094117647058823
+    },
+    {
+      "name": "long",
+      "samples": 2048,
+      "nfft": 2048,
+      "duration_s": 0.5,
+      "grid_spacing_hz": 2.0,
+      "enbw_hz": 3.0014655593551534
+    }
+  ]
+}
