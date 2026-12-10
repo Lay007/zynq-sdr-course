@@ -97,7 +97,7 @@ Recommended v1:
 
 - Python for reproducible spectrum and peak detection;
 - MATLAB or Simulink for educational comparison;
-- optional C++ reader for portfolio-level engineering.
+- optional C++ reader, closer to the code that runs on the board.
 
 Required metrics:
 

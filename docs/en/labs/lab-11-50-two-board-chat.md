@@ -181,8 +181,9 @@ coming in. A simulation that sends a message 200 and 40 symbols before the end o
 both with the old receiver and delivers both with the new one (`tb_message_modem_listen_edge`). On
 the boards, with the image `issue70-listen-window` and no wait at all (`ZMBOX_TX_DELAY_MS=0`), the
 chat delivered 100 of 100 lines in both directions, twice; the #69 image gave 92 and 84 in the same
-run. The 140 ms wait stays in `zmbox chat`: it costs nothing and protects boards that still run an
-older image.
+run. The 140 ms wait stays in `zmbox chat` for older images and protects boards that still run one.
+It is not free: Lab 11.52 measures it at about 80 ms per acknowledged line. On a mailbox of version
+`0x00020001` or later (issue #71) `zmbox` skips it.
 
 ### And the check the chat was built for (issue #67)
 

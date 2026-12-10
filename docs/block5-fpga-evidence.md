@@ -55,7 +55,7 @@ The dual-modem overlay has two distinct Vivado flows. The vendor-snapshot flow i
 | Flow | LUT | FF | DSP | BRAM | WNS, ns | TNS, ns | Hardware result |
 |---|---:|---:|---:|---:|---:|---:|---|
 | Standalone recreated | 13,795 | 21,780 | 28 | 4.0 | +0.354 | 0.000 | gpreg alive, sample-path counters stay zero |
-| Vendor snapshot, `Performance_ExtraTimingOpt` | 27,649 | 36,224 | 216 | 8.0 | +0.096 | 0.000 | QPSK fabric BER=0 on the selected timing-sweep payload; previous CDC-fixed payload also has 4/4 boot sessions and 13/13 attempts |
+| Vendor snapshot, `Performance_ExtraTimingOpt` | 27,649 | 36,224 | 216 | 8.0 | +0.096 | 0.000 | QPSK fabric: 0 errors in 140 symbols / 280 bits on 10 of 10 attempts with the selected timing-sweep payload; previous CDC-fixed payload also has 4/4 boot sessions and 13/13 attempts |
 
 Both designs are fully routed with zero routing errors. The standalone flow closes timing but is not hardware-functional after runtime reload. After synchronizing the RX channel-select control into the ADC write domain, the vendor snapshot has zero failing timing endpoints and passes board fabric qualification. A follow-up implementation-strategy sweep completed 6/6 timing-clean runs and promoted `Performance_ExtraTimingOpt`, improving canonical WNS from `+0.003 ns` to `+0.096 ns`. This improves margin for the selected implementation, but repeat-build/seed robustness is still separate evidence.
 
