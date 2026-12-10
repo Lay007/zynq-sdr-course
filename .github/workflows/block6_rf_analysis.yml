@@ -42,6 +42,9 @@ jobs:
         run: |
           python blocks/block_06_rf_frontend_and_ad9363/python/lab_6_4_synthetic_rf_capture_analysis.py
 
+      - name: Check offline RX calibration
+        run: python blocks/block_06_rf_frontend_and_ad9363/python/lab_6_11_calibration_sweep.py --self-test --output build/lab611/synthetic.json
+
       - name: Validate generated artifacts
         shell: bash
         run: |

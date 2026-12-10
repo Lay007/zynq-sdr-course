@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "manifest_sha256": "879eaecdb83a5b67330679edc828f60f042641c14a6c3bf32a363e82bd5daa05",
+  "evidence": "synthetic",
+  "configuration": {
+    "device": "synthetic",
+    "firmware": "synthetic",
+    "frequency_hz": 915000000.0,
+    "sample_rate_hz": 1000000.0,
+    "bandwidth_hz": 500000.0,
+    "rx_gain_db": 30,
+    "gain_mode": "manual",
+    "reference_plane": "synthetic DUT input",
+    "level_basis": "relative",
+    "iq_format": "cf32",
+    "stored_bits": 12
+  },
+  "power_convention": "10 log10(mean(|I+jQ|^2)), component full scale 1, DC retained",
+  "max_clipping_fraction": 0.001,
+  "points": [
+    {
+      "iq_path": "point-0.cf32",
+      "sha256": "6893c4991652de231be9e77f816e91773a47b7db9953c18e52afc519119baf41",
+      "input_level_dbm": -90.0,
+      "samples": 4096,
+      "rms_dbfs": -40.000000240039256,
+      "peak_component": 0.009999999776482582,
+      "clipping_fraction": 0.0,
+      "fit_requested": true,
+      "fit_used": true,
+      "offset_model_residual_db": 2.598676047682602e-07
+    },
+    {
+      "iq_path": "point-1.cf32",
+      "sha256": "50fbf456792295ac3852432d7b6b44f379b01b55a445fee5f38a89255d2c8ad3",
+      "input_level_dbm": -85.0,
+      "samples": 4096,
+      "rms_dbfs": -34.99999983372311,
+      "peak_component": 0.017782794311642647,
+      "clipping_fraction": 0.0,
+      "fit_requested": true,
+      "fit_used": true,
+      "offset_model_residual_db": -1.4644854218204273e-07
+    },
+    {
+      "iq_path": "point-2.cf32",
+      "sha256": "2d3efe12947b4c303eb00342559dd3651dcfd178a33c6b802e90ba4b0acf18d9",
+      "input_level_dbm": -80.0,
+      "samples": 4096,
+      "rms_dbfs": -30.000000068780036,
+      "peak_component": 0.03162277489900589,
+      "clipping_fraction": 0.0,
+      "fit_requested": true,
+      "fit_used": true,
+      "offset_model_residual_db": 8.860838818236516e-08
+    },
+    {
+      "iq_path": "point-3.cf32",
+      "sha256": "2c876da0c7418e4d25208337ca034b1e2ccee2a3429a6705b7bd25c862c80017",
+      "input_level_dbm": -75.0,
+      "samples": 4096,
+      "rms_dbfs": -25.000000016233862,
+      "peak_component": 0.05623413249850273,
+      "clipping_fraction": 0.0,
+      "fit_requested": true,
+      "fit_used": true,
+      "offset_model_residual_db": 3.6062203889741795e-08
+    },
+    {
+      "iq_path": "point-4.cf32",
+      "sha256": "72ff7ba735e0bfa160d751e409968c4364a026642682d688570c2c3145a2a263",
+      "input_level_dbm": -70.0,
+      "samples": 4096,
+      "rms_dbfs": -19.99999973504926,
+      "peak_component": 0.10000000149011612,
+      "clipping_fraction": 0.0,
+      "fit_requested": true,
+      "fit_used": true,
+      "offset_model_residual_db": -2.451223934940572e-07
+    },
+    {
+      "iq_path": "point-5.cf32",
+      "sha256": "44650667ce294fd98c49a1d261e7b79cc5959d0a4b62ededcce3146122e05174",
+      "input_level_dbm": -65.0,
+      "samples": 4096,
+      "rms_dbfs": -14.999999989035139,
+      "peak_component": 0.17782793939113617,
+      "clipping_fraction": 0.0,
+      "fit_requested": true,
+      "fit_used": true,
+      "offset_model_residual_db": 8.863480616128072e-09
+    },
+    {
+      "iq_path": "point-6.cf32",
+      "sha256": "b7c9afce21a9fef49bc1802e1489958d1cc1f3c3e484e8efd32f19b13b4db4f6",
+      "input_level_dbm": -60.0,
+      "samples": 4096,
+      "rms_dbfs": -10.00000008119394,
+      "peak_component": 0.3162277638912201,
+      "clipping_fraction": 0.0,
+      "fit_requested": true,
+      "fit_used": true,
+      "offset_model_residual_db": 1.0102228742425723e-07
+    },
+    {
+      "iq_path": "point-7.cf32",
+      "sha256": "97da7b679a119f2d0284fde95c9f5035de94a829b52ab1e15289fab0e561bd77",
+      "input_level_dbm": -55.0,
+      "samples": 4096,
+      "rms_dbfs": -4.9999998773185546,
+      "peak_component": 0.5623413324356079,
+      "clipping_fraction": 0.0,
+      "fit_requested": true,
+      "fit_used": true,
+      "offset_model_residual_db": -1.0285309315349878e-07
+    },
+    {
+      "iq_path": "point-8.cf32",
+      "sha256": "48275ce05730099a5c6e577f7137624a5d0b0cbb791b78376706154e770ef73a",
+      "input_level_dbm": -45.0,
+      "samples": 4096,
+      "rms_dbfs": 1.760912590556813,
+      "peak_component": 1.0,
+      "clipping_fraction": 1.0,
+      "fit_requested": true,
+      "fit_used": false,
+      "offset_model_residual_db": 3.2390874292715353
+    }
+  ],
+  "fit": {
+    "slope_db_per_db": 1.0000000043383583,
+    "intercept_dbfs": 50.000000334359285,
+    "k_db": -50.00000001982835,
+    "input_range_dbm": [
+      -90.0,
+      -55.0
+    ],
+    "offset_residual_sd_db": 1.599455652622654e-07,
+    "common_standard_uncertainty_db": 0.25,
+    "k_standard_uncertainty_db": 0.2500000000000064,
+    "uncertainty_model": "common input-level standard uncertainty plus independent offset residual scatter/sqrt(n)",
+    "validity": "operator-selected range; inspect slope and residuals for compression and noise bias"
+  }
+}

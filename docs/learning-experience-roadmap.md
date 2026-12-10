@@ -1,6 +1,6 @@
 # Learning experience and visual design roadmap
 
-**Status: pilot implemented on a feature branch; later items are planned.** This page records design intent and acceptance criteria. It does not assert that responsive screenshots, a browser grader or a full AI tutor have already passed validation.
+**Status, 2026-12-01: FIR/Q15 practice and diagnostic challenges are available on main. Issues #84 and #85 are closed. Visual UX, tutor and applied-AI work remain tracked by #86, #87 and #89.** This page records design intent and acceptance criteria. It does not assert that responsive screenshots, a browser grader or a full AI tutor have already passed validation.
 
 ## Review: existing course vs. AI Engineering from Scratch
 

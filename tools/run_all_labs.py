@@ -420,6 +420,15 @@ LABS: list[LabCommand] = [
         ],
         validate_lab117,
     ),
+    LabCommand(
+        "Block 3 / Lab 3.1 FFT padding and observation time",
+        [sys.executable, "blocks/block_03_dsp_basics/python/lab_3_1_fft_resolution.py"],
+        [
+            "docs/assets/lab31_resolution.json",
+            "docs/assets/lab31_resolution_en.png",
+            "docs/assets/lab31_resolution_ru.png",
+        ],
+    ),
 ]
 
 
