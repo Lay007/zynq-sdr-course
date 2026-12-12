@@ -16,6 +16,9 @@ import matplotlib.pyplot as plt
 
 
 def load_iq_file(path: Path, dtype: np.dtype) -> np.ndarray:
+    size = path.stat().st_size
+    if not size or size % (2 * np.dtype(dtype).itemsize):
+        raise ValueError("expected a nonempty file of complete IQ pairs")
     raw = np.fromfile(path, dtype=dtype)
     if raw.size % 2 != 0:
         raise ValueError("IQ file must contain an even number of values")
@@ -29,12 +32,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze recorded IQ tone")
     parser.add_argument("filename", help="Path to IQ file")
     parser.add_argument("--fs", type=float, default=2.4e6, help="Sample rate, Hz")
-    parser.add_argument("--dtype", default="int16", help="Input numeric type: int16 (.ci16) or uint8 (rtl_sdr .cu8)")
+    parser.add_argument("--dtype", choices=("int16", "uint8"), default="int16", help="Input numeric type: int16 (.ci16) or uint8 (rtl_sdr .cu8)")
     parser.add_argument("--nfft", type=int, default=4096, help="FFT length")
     parser.add_argument("--out", help="save the spectrum plot to this PNG instead of showing it")
     args = parser.parse_args()
 
-    x = load_iq_file(Path(args.filename), np.dtype(args.dtype))
+    if not np.isfinite(args.fs) or args.fs <= 0:
+        parser.error("--fs must be finite and positive")
+    if args.nfft <= 0:
+        parser.error("--nfft must be positive")
+    try:
+        x = load_iq_file(Path(args.filename), np.dtype(args.dtype))
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
 
     nfft = min(len(x), args.nfft)
     X = np.fft.fftshift(np.fft.fft(x[:nfft], nfft))
