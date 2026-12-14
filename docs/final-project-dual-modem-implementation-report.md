@@ -23,7 +23,7 @@ PS7 + AXI + AD9361 interface -> placed-and-routed XC7Z020 design -> local bitstr
 | Layer | Evidence | Result | Qualification |
 |---|---|---|---|
 | Reference/model | BPSK package and deterministic QPSK replay | reproducible vectors, plots and metrics | synthetic |
-| RTL | canonical HDL smoke suite | 34/34 tests pass; BPSK/QPSK BER=0 in their deterministic tests | simulation |
+| RTL | canonical HDL smoke suite | 34/34 tests pass; the deterministic BPSK and QPSK tests end with 0 errors (281 and 280 bits) | simulation |
 | QPSK bridge | dual-modem loopback testbench | 140 symbols / 280 bits, BER=0 | simulation |
 | FPGA implementation | two integrated Vivado 2021.1 flows plus a strategy sweep | hardware-working snapshot is fully routed; selected WNS is +0.096 ns | internal-path signoff candidate |
 | BPSK board path | promoted on-chip PL result | 281 compared bits, BER=0 | measured single promoted result |
@@ -89,6 +89,6 @@ Primary artifacts:
 
 ## Engineering conclusion
 
-The QPSK modem is proven on the real Zynq PL at BER=0. The CDC-fixed payload is repeatable across four boot sessions and 13 attempts, and the selected ExtraTiming payload repeats across 10/10 fabric attempts. FPGA timing/board correlation is closed for the internal fabric path.
+The QPSK modem recovers its 280-bit frame with 0 errors on the real Zynq PL. The CDC-fixed payload is repeatable across four boot sessions and 13 attempts, and the selected ExtraTiming payload repeats across 10/10 fabric attempts. FPGA timing/board correlation is closed for the internal fabric path.
 
 The next FPGA task is to demonstrate repeat-build/seed robustness for the selected implementation. The next measurement task is a controlled cabled comparison and longer-duration statistics on a stable RTL-SDR capture backend; 0/25,200 bits across three sessions does not establish a BER floor.

@@ -30,7 +30,7 @@ flowchart TD
 | Receiver quality | 08 | CFO, phase, timing, EVM/BER |
 | Data workflow | 09 | IQ files, metadata, CI16/CU8/CF32 readers |
 | Electronics | 10 | RC filters, attenuators, safety, KiCad workflow |
-| Project integration | 11–12 | final report, reproducibility, portfolio output |
+| Project integration | 11–12 | final report, reproducibility, measured results |
 
 ## Fast reader path
 
