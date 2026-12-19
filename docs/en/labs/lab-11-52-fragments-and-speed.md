@@ -84,8 +84,9 @@ from the numbers and the contract; the attempts themselves were not traced.)
 The same holds for long messages. A 384-byte message took 4.6 s with the wait and 4.35 s without it,
 84 and 88 bytes per second, about 280 ms per fragment. On the air a fragment takes 0.49 ms. The link
 waits more than 99 % of the time, and the cure is in the fabric: a mailbox whose RX_STOP ends the
-listening attempt at once would bring a fragment down to tens of milliseconds. That is an RTL change
-still to be made (issue #71).
+listening attempt at once would bring a fragment down to tens of milliseconds. That RTL change is
+implemented, simulated and built (issue #71, mailbox version `0x00020001`), but not yet measured on
+the boards.
 
 ## Exercises
 

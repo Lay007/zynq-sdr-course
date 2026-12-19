@@ -30,7 +30,7 @@ and rotates over a real channel" concrete, with numbers.
   carrier**, so there is no phase rotation.
 - **Measured quality:** **SNR ≈ 36 dB, EVM ≈ 1.6 %.** This is the receiver's "ideal"
   internal view (no RF channel, no oscillator offset) and it is the reference the OTA
-  case is measured against. (BER = 0.)
+  case is measured against. (0 errors in 281 bits.)
 
 ## What an independent RTL-SDR sees: over the air
 
@@ -49,7 +49,7 @@ constellation tells the channel story:
   which the reader estimates and removes before slicing (this is exactly the CFO of
   [Lab 8.1](/zynq-sdr-course/en/labs/lab-8-1-cfo-estimation-correction/) and the phase of
   [Lab 8.2](/zynq-sdr-course/en/labs/lab-8-2-phase-offset-correction/), seen on real hardware).
-- Despite all that, at 10 cm the link still decodes at **BER = 0**: a real, if short-range,
+- Despite all that, at 10 cm the link still decodes with **0 errors in 281 bits**: a real, if short-range,
   radio link. The 10.6 % EVM and the BER come from the reader's reference-aided scoring
   (gain/phase fitted over the known frame). Its receiver scoring (preamble + phase-tracking
   loop, payload only) gives the same verdict: **0 / 256 payload bit errors, EVM 9.97 %**
@@ -139,7 +139,7 @@ board and what the gap to the ideal is made of.
   BPSK reference (Lab 11.14) over the air: both are real board-transmitted BPSK, chosen
   because the RF-safe PL transmit power is intentionally very low, so a clean OTA
   constellation is easiest at close range. See [Lab 11.26](/zynq-sdr-course/en/labs/lab-11-26-runtime-dds-bypass-bpsk-ota/)
-  for the full Block 11 hardware story (on-chip PL BPSK BER = 0).
+  for the full Block 11 hardware story (on-chip PL BPSK, 0 errors in the 281-bit frame).
 - Follow-up (not yet done in this lab): repeat the same three plots for **QPSK** (four
   constellation points, two bits per symbol). The synthetic and HDL-loopback QPSK story is
   in [Lab 8.8](/zynq-sdr-course/en/labs/lab-8-8-qpsk-modem-impairments/).
