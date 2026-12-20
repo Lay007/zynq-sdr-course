@@ -3,6 +3,6 @@ numpy==2.5.5
 matplotlib==3.11.2
 mkdocs==1.6.1
 mkdocs-material==9.8.2
-pymdown-extensions==12.3
+pymdown-extensions==13.1.1
 pyyaml==6.0.4
 paramiko==5.1.0
