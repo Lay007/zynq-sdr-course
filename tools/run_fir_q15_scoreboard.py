@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 
 import run_fir_q15_stream as stream
@@ -81,8 +82,10 @@ def mutation(simulator, work, cycles, jobs):
         except stream.BuildError as error:
             return "does not compile", str(error)[-300:]
         except RuntimeError as error:
-            lines = [t for t in str(error).splitlines() if "FATAL" in t.upper() or "MISMATCH" in t]
-            return "fails", lines[0].strip()[:160] if lines else str(error)[-160:]
+            # Keep file names but drop directories of the machine that ran this.
+            text = re.sub(r"[^\s:]*[/\\]([\w.]+)", r"\1", str(error))
+            lines = [t for t in text.splitlines() if "FATAL" in t.upper() or "MISMATCH" in t]
+            return "fails", lines[0].strip()[:160] if lines else text[-160:]
 
     def both(name, arch, text):
         folder = work / name
