@@ -33,7 +33,7 @@ The runner also checks that:
 - `practice/fir-q15/reference.py` matches the ties-to-even profile;
 - the unchanged `fir_iq_architectures.sv` matches the ties-up profile in 914 outputs and first differs from ties away from zero at a negative half LSB.
 
-The [simulation report](../../reports/fpga/fir-q15-stream-simulation.json) lists every configuration. These are RTL simulation results, not board measurements.
+The [simulation report](../../reports/fpga/fir-q15-stream-simulation.json) lists every Icarus Verilog configuration. Quick runs: [Verilator](../../reports/fpga/fir-q15-stream-simulation-verilator.json), [XSim](../../reports/fpga/fir-q15-stream-simulation-xsim.json). These are RTL simulation results, not board measurements.
 
 The vectors in [`tb/fir_q15_profiles`](tb/fir_q15_profiles) are a snapshot from cpp-dsp-showcase. `vectors.lock.json` fixes the source commit and checksums; compare with a checkout using `--source ../cpp-dsp-showcase`.
 

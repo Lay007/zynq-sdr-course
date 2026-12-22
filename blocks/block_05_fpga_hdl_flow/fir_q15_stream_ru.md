@@ -7,8 +7,8 @@
 | Параметр | Значение |
 | --- | --- |
 | `TAPS` | Число коэффициентов; `h[0]` находится в младших 16 битах `coeff` |
-| `ARCH` | 0 — параллельная, 1 — свёрнутая, 2 — конвейерная |
-| `ROUNDING` | 0 — ties away from zero (по умолчанию), 1 — ties to even, 2 — ties up, 3 — floor |
+| `ARCH` | 0: параллельная, 1: свёрнутая, 2: конвейерная |
+| `ROUNDING` | 0: ties away from zero (по умолчанию), 1: ties to even, 2: ties up, 3: floor |
 | `ACC_W` | Знаковая разрядность аккумулятора; по умолчанию `32 + floor(log2(TAPS))` |
 
 | Архитектура | Задержка, такты | Интервал приёма, такты |
@@ -33,9 +33,9 @@ python tools/run_fir_q15_stream.py --artifacts-dir build/fir-q15-stream
 - `practice/fir-q15/reference.py` совпадает с профилем ties to even;
 - неизменённый `fir_iq_architectures.sv` совпадает с профилем ties up на 914 выходах и впервые отличается от ties away from zero на отрицательной половине LSB.
 
-В [отчёте о симуляции](../../reports/fpga/fir-q15-stream-simulation.json) перечислены все конфигурации. Это результаты симуляции RTL, а не измерения на плате.
+В [отчёте о симуляции](../../reports/fpga/fir-q15-stream-simulation.json) перечислены все конфигурации Icarus Verilog. Сокращённые прогоны: [Verilator](../../reports/fpga/fir-q15-stream-simulation-verilator.json), [XSim](../../reports/fpga/fir-q15-stream-simulation-xsim.json). Это результаты симуляции RTL, а не измерения на плате.
 
-Векторы в [`tb/fir_q15_profiles`](tb/fir_q15_profiles) — снимок из cpp-dsp-showcase. В `vectors.lock.json` закреплены исходный коммит и контрольные суммы; для сравнения с исходным репозиторием укажите `--source ../cpp-dsp-showcase`.
+Векторы в [`tb/fir_q15_profiles`](tb/fir_q15_profiles) являются снимком из cpp-dsp-showcase. В `vectors.lock.json` закреплены исходный коммит и контрольные суммы; для сравнения с исходным репозиторием укажите `--source ../cpp-dsp-showcase`.
 
 ## Трассировка out-of-context
 
