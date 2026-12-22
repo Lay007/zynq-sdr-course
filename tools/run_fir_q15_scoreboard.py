@@ -40,7 +40,10 @@ MUTANTS = (
      "samples in flight survive the reset"),
     ("SV10", PARALLEL, "wire output_free = !m_valid || m_ready;", "wire output_free = 1'b1;",
      "backpressure is ignored"),
+    ("SV11", FOLDED, "if (filled != TAPS)", "if (filled < TAPS - 1)", "the oldest coefficient never contributes"),
 )
+# A defect of a full history needs long filters, where random resets hide it.
+SIZES = {"SV11": (31, 127)}
 EQUIVALENT = {"SV6"}
 
 
@@ -87,13 +90,13 @@ def mutation(simulator, work, cycles, jobs):
             lines = [t for t in text.splitlines() if "FATAL" in t.upper() or "MISMATCH" in t]
             return "fails", lines[0].strip()[:160] if lines else text[-160:]
 
-    def both(name, arch, text):
+    def both(name, arch, text, sizes):
         folder = work / name
         folder.mkdir()
         rtl = folder / "fir_q15_stream.sv"
         rtl.write_text(text, encoding="utf-8", newline="\n")
         verdicts = {"scoreboard": [], "directed": []}
-        for taps in (4, 9):
+        for taps in sizes:
             settings = config(taps, arch)
             verdicts["scoreboard"].append(judge(
                 lambda: scoreboard(simulator, folder / f"s{taps}", settings, cycles, 1, rtl=rtl)))
@@ -108,17 +111,21 @@ def mutation(simulator, work, cycles, jobs):
         name, arch, before, after, effect = mutant
         if original.count(before) != 1:
             raise SystemExit(f"{name}: expected one occurrence of {before!r}")
-        verdicts = both(name, arch, original.replace(before, after))
+        sizes = SIZES.get(name, (4, 9))
+        verdicts = both(name, arch, original.replace(before, after), sizes)
         outcomes = [o for v in verdicts.values() for o, _ in v]
         killed = [bench for bench, v in verdicts.items() if any(o == "fails" for o, _ in v)]
+        # Each bench has to notice SV11 at both sizes: that is what the directed phase adds.
+        if name in SIZES and any(o != "fails" for o in outcomes):
+            killed = []
         status = "INVALID" if "does not compile" in outcomes else "KILLED" if killed else \
             "EQUIVALENT" if name in EQUIVALENT else "SURVIVED"
         first = {bench: next((m for o, m in v if o == "fails"), None) for bench, v in verdicts.items()}
         return {"id": name, "arch": stream.ARCHS[arch], "original": before, "mutated": after,
-                "expected_effect": effect, "status": status, "detected_by": killed, "first_failure": first}
+                "expected_effect": effect, "taps": list(sizes), "status": status, "detected_by": killed, "first_failure": first}
 
     with ThreadPoolExecutor(jobs) as pool:
-        for arch, verdicts in enumerate(pool.map(lambda a: both(f"control{a}", a, original), range(3))):
+        for arch, verdicts in enumerate(pool.map(lambda a: both(f"control{a}", a, original, (4, 9)), range(3))):
             if any(o != "passes" for v in verdicts.values() for o, _ in v):
                 raise RuntimeError(f"unmodified {stream.ARCHS[arch]} copy: {verdicts}")
         return list(pool.map(one, MUTANTS))
@@ -149,7 +156,8 @@ def main():
                 results = random_runs(args.simulator, Path(temporary), args.taps, args.cycles, args.seeds, args.jobs)
                 compliant = [r for r in results if r["source"] == "compliant"]
                 summary = {key: sum(r[key] for r in compliant) for key in
-                           ("cycles", "accepted", "delivered", "discarded", "resets_busy", "resets_stalled")}
+                           ("cycles", "accepted", "delivered", "discarded", "resets_busy", "resets_stalled",
+                            "oldest_visible")}
         report = {"status": "PASS", "evidence_level": "RTL simulation",
                   "simulator": stream.tool_version(args.simulator), "rtl_sha256": stream.digest(stream.RTL),
                   "testbench_sha256": stream.digest(BENCH), **summary}

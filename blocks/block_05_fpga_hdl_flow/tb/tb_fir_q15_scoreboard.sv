@@ -6,6 +6,10 @@
 // Default stimulus obeys ready/valid: an offered sample stays until accepted.
 // +violate withdraws or changes waiting samples, which the protocol forbids;
 // that run only shows how the design reacts and is reported separately.
+//
+// A directed phase comes first. Random resets rarely let a long folded filter
+// fill its history, so this phase passes 2*TAPS + 4 samples without a reset and
+// counts the outputs that would differ without the oldest coefficient.
 module tb_fir_q15_scoreboard;
     parameter integer TAPS = 4;
     parameter integer ARCH = 0;
@@ -26,11 +30,13 @@ module tb_fir_q15_scoreboard;
     // Reference state since the last reset.
     longint h [0:TAPS-1], x [0:TAPS-1];
     integer expected [0:DEPTH-1];
+    reg oldest_matters [0:DEPTH-1];
     integer written = 0, read = 0;
 
     integer accepted = 0, delivered = 0, discarded = 0, mismatches = 0, simultaneous = 0;
     integer resets_idle = 0, resets_busy = 0, resets_stalled = 0, drains = 0, violations = 0;
     integer stall = 0, longest_stall = 0, silent = 0, blocked = 0, saturated = 0, ties = 0;
+    integer longest_run = 0, oldest_visible = 0;
     integer cycle = 0;
     reg held = 0;
     reg signed [15:0] held_data = 0;
@@ -57,16 +63,13 @@ module tb_fir_q15_scoreboard;
         end
     endfunction
 
-    function automatic integer reference_output(input integer unused);
-        longint sum, magnitude, whole, rest;
-        integer k;
+    reg overflow;  // of the last requantized() call
+    function automatic integer requantized(input longint sum);
+        longint magnitude, whole, rest;
         begin
-            sum = 0;
-            for (k = 0; k < TAPS; k = k + 1) sum = sum + h[k] * x[k];
             magnitude = sum < 0 ? -sum : sum;
             whole = magnitude / 32768;
             rest = magnitude % 32768;
-            if (rest == 16384) ties = ties + 1;
             case (ROUNDING)
                 0: if (rest >= 16384) whole = whole + 1;
                 1: if (rest > 16384 || (rest == 16384 && whole % 2 == 1)) whole = whole + 1;
@@ -74,10 +77,25 @@ module tb_fir_q15_scoreboard;
                 default: if (sum < 0 && rest != 0) whole = whole + 1;
             endcase
             if (sum < 0) whole = -whole;
-            if (whole > 32767 || whole < -32768) saturated = saturated + 1;
-            reference_output = whole > 32767 ? 32767 : whole < -32768 ? -32768 : whole;
+            overflow = whole > 32767 || whole < -32768;
+            requantized = whole > 32767 ? 32767 : whole < -32768 ? -32768 : whole;
         end
     endfunction
+
+    // Store the expected output of the newest sample and update the coverage.
+    task expect_output;
+        longint sum;
+        integer k;
+        begin
+            sum = 0;
+            for (k = 0; k < TAPS; k = k + 1) sum = sum + h[k] * x[k];
+            if ((sum < 0 ? -sum : sum) % 32768 == 16384) ties = ties + 1;
+            expected[written % DEPTH] = requantized(sum);
+            if (overflow) saturated = saturated + 1;
+            // x[TAPS-1] is zero until the history is full.
+            oldest_matters[written % DEPTH] = requantized(sum - h[TAPS-1] * x[TAPS-1]) != requantized(sum);
+        end
+    endtask
 
     reg fire_in, fire_out;
     integer k;
@@ -129,15 +147,16 @@ module tb_fir_q15_scoreboard;
                             $display("FIRST MISMATCH cycle=%0d output=%0d expected=%0d actual=%0d",
                                      cycle, read, expected[read % DEPTH], m_data);
                         mismatches = mismatches + 1;
-                    end
+                    end else if (oldest_matters[read % DEPTH]) oldest_visible = oldest_visible + 1;
                     read = read + 1;
                     delivered = delivered + 1;
                 end
                 if (fire_in) begin
                     for (k = TAPS - 1; k > 0; k = k - 1) x[k] = x[k-1];
                     x[0] = s_data;
-                    expected[written % DEPTH] = reference_output(0);
+                    expect_output;
                     written = written + 1;
+                    if (written > longest_run) longest_run = written;
                     accepted = accepted + 1;
                     if (written - read > DEPTH) $fatal(1, "too many samples in flight");
                 end
@@ -145,7 +164,12 @@ module tb_fir_q15_scoreboard;
         end
     endtask
 
-    task restart;
+    // A small filter that cannot saturate, except for a large oldest tap.
+    function automatic integer long_history_tap(input integer index);
+        long_history_tap = index == TAPS - 1 ? (below(2) == 0 ? -8192 : 8192) : sample(0) / (2 * TAPS);
+    endfunction
+
+    task restart(input reg long_history);
         integer i, style, length;
         begin
             style = below(4);
@@ -155,7 +179,7 @@ module tb_fir_q15_scoreboard;
                 step(1, below(2) == 0, sample(0), below(2) == 0);
                 if (i == 0) begin
                     for (k = 0; k < TAPS; k = k + 1) begin
-                        h[k] = sample(style);
+                        h[k] = long_history ? long_history_tap(k) : sample(style);
                         coeff[16*k +: 16] = h[k][15:0];
                     end
                 end else if (m_valid !== 1'b0) $fatal(1, "result survived reset");
@@ -174,7 +198,26 @@ module tb_fir_q15_scoreboard;
         end
     endtask
 
-    integer cycles, seed, phase, in_rate, out_rate, style, action, data = 0;
+    integer data = 0, directed_cycles = 0;
+    // Every address of the folded sample memory is written at least twice.
+    task long_history;
+        integer target;
+        begin
+            restart(1);
+            data = sample(0);
+            target = accepted + 2 * TAPS + 4;
+            while (accepted < target) begin
+                step(0, 1, data, below(8) != 0);
+                if (fire_in) data = sample(0);
+            end
+            drain;
+            if (longest_run < 2 * TAPS + 4 || oldest_visible < TAPS)
+                $fatal(1, "long history: run %0d, oldest tap visible in %0d outputs", longest_run, oldest_visible);
+            directed_cycles = cycle;
+        end
+    endtask
+
+    integer cycles, seed, phase, in_rate, out_rate, style, action;
     reg offered = 0, violate = 0;
     initial begin
         if (!$value$plusargs("cycles=%d", cycles)) cycles = 20000;
@@ -182,8 +225,9 @@ module tb_fir_q15_scoreboard;
         if (state == 0) state = 1;
         violate = $test$plusargs("violate") != 0;
         for (k = 0; k < TAPS; k = k + 1) x[k] = 0;
-        restart;
-        while (cycle < cycles) begin
+        long_history;
+        restart(0);
+        while (cycle - directed_cycles < cycles) begin
             phase = 8 + below(4 * LATENCY + 64);
             in_rate = below(9);
             out_rate = below(9);   // 0 blocks the output for the whole phase
@@ -211,7 +255,7 @@ module tb_fir_q15_scoreboard;
                     k = k + 1;
                 end
                 offered = 0;
-                restart;
+                restart(0);
             end else if (action == 3) begin
                 while (offered) begin
                     step(0, 1, data, 1);
@@ -231,10 +275,10 @@ module tb_fir_q15_scoreboard;
             longest_stall < 2 * LATENCY || saturated == 0 || (ROUNDING != 3 && ties == 0) ||
             (violate && violations == 0))
             $fatal(1, "stimulus did not reach every required situation");
-        $display("DONE taps=%0d arch=%0d rounding=%0d acc_w=%0d cycles=%0d accepted=%0d delivered=%0d discarded=%0d mismatches=%0d resets_idle=%0d resets_busy=%0d resets_stalled=%0d simultaneous=%0d longest_stall=%0d drains=%0d saturated=%0d ties=%0d violations=%0d",
+        $display("DONE taps=%0d arch=%0d rounding=%0d acc_w=%0d cycles=%0d accepted=%0d delivered=%0d discarded=%0d mismatches=%0d resets_idle=%0d resets_busy=%0d resets_stalled=%0d simultaneous=%0d longest_stall=%0d drains=%0d saturated=%0d ties=%0d violations=%0d directed_cycles=%0d longest_run=%0d oldest_visible=%0d",
                  TAPS, ARCH, ROUNDING, ACC_W, cycle, accepted, delivered, discarded, mismatches,
                  resets_idle, resets_busy, resets_stalled, simultaneous, longest_stall, drains,
-                 saturated, ties, violations);
+                 saturated, ties, violations, directed_cycles, longest_run, oldest_visible);
         $finish;
     end
 endmodule
