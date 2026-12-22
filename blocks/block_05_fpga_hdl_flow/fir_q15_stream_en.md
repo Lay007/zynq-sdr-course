@@ -19,6 +19,8 @@
 
 Latency runs from the input transfer to the output transfer with an always-ready sink. A sample transfers when `s_valid && s_ready`; history changes only then. A stalled result stays stable. Synchronous reset clears history and discards results in progress. Append `TAPS - 1` zeros to read the convolution tail.
 
+Hold `coeff` stable from reset until the last result: the folded schedule reads it for the whole computation. Changing taps while samples are in flight is outside the contract and is not tested. An offered sample must stay unchanged with `s_valid` high until it is accepted.
+
 ## Simulation
 
 ```bash
@@ -34,6 +36,21 @@ The runner also checks that:
 - the unchanged `fir_iq_architectures.sv` matches the ties-up profile in 914 outputs and first differs from ties away from zero at a negative half LSB.
 
 The [simulation report](../../reports/fpga/fir-q15-stream-simulation.json) lists every Icarus Verilog configuration. Quick runs: [Verilator](../../reports/fpga/fir-q15-stream-simulation-verilator.json), [XSim](../../reports/fpga/fir-q15-stream-simulation-xsim.json). These are RTL simulation results, not board measurements.
+
+The runner first replaces `report.json` with `INCOMPLETE` and stores `FAIL` with the reason after an error. A PASS from an earlier run therefore cannot remain.
+
+### Randomized scoreboard
+
+```bash
+python tools/run_fir_q15_scoreboard.py --artifacts-dir build/fir-q15-random
+python tools/run_fir_q15_scoreboard.py --mutation --artifacts-dir build/fir-q15-mutation
+```
+
+[`tb_fir_q15_scoreboard.sv`](tb/tb_fir_q15_scoreboard.sv) does not use the vector files. It filters the samples that were really accepted with 64-bit integers and rounds by magnitude and remainder. Random phases vary the input rate, the output rate, long stalls, taps and data. Resets occur when idle, with samples in flight and during an output stall; coefficients change only during reset. Every run ends with a drain. The bench fails if it did not reach each of these situations.
+
+The [Icarus run](../../reports/fpga/fir-q15-stream-random.json) covers 1, 2, 4, 9, 31 and 127 taps, three schedules and three seeds. Runs with one seed in [Verilator](../../reports/fpga/fir-q15-stream-random-verilator.json) and [XSim](../../reports/fpga/fir-q15-stream-random-xsim.json) give the same counters. Separate runs marked `protocol violations` withdraw or change a waiting sample. The outputs still match the accepted samples, but the contract does not promise this.
+
+The [mutation report](../../reports/fpga/fir-q15-stream-mutation.json) lists ten changes to temporary RTL copies. Nine are defects, and both testbenches detect each of them. The tenth is equivalent to the original logic and is excluded from the score.
 
 The vectors in [`tb/fir_q15_profiles`](tb/fir_q15_profiles) are a snapshot from cpp-dsp-showcase. `vectors.lock.json` fixes the source commit and checksums; compare with a checkout using `--source ../cpp-dsp-showcase`.
 

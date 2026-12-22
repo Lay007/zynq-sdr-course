@@ -9,6 +9,7 @@ on:
       - "tools/run_block5_hdl_smoke.py"
       - "tools/run_fir_architectures.py"
       - "tools/run_fir_q15_stream.py"
+      - "tools/run_fir_q15_scoreboard.py"
       - "practice/fir-q15/reference.py"
       - "tools/run_lms_equalizer.py"
       - "tools/summarize_fir_architectures.py"
@@ -23,6 +24,7 @@ on:
       - "tools/run_block5_hdl_smoke.py"
       - "tools/run_fir_architectures.py"
       - "tools/run_fir_q15_stream.py"
+      - "tools/run_fir_q15_scoreboard.py"
       - "practice/fir-q15/reference.py"
       - "tools/run_lms_equalizer.py"
       - "tools/summarize_fir_architectures.py"
@@ -68,6 +70,11 @@ jobs:
       - name: Check the ready/valid FIR against the shared Q15 vectors
         run: python tools/run_fir_q15_stream.py --artifacts-dir build/hdl/fir-q15-stream
 
+      - name: Check the same FIR with a randomized scoreboard and injected defects
+        run: |
+          python tools/run_fir_q15_scoreboard.py --artifacts-dir build/hdl/fir-q15-random
+          python tools/run_fir_q15_scoreboard.py --mutation --artifacts-dir build/hdl/fir-q15-mutation
+
       - name: Check the LMS equalizer against fixed-point vectors
         run: python tools/run_lms_equalizer.py --rtl --output build/hdl/lms
 
@@ -80,6 +87,8 @@ jobs:
             build/hdl/block5/
             build/hdl/fir-architectures/*.txt
             build/hdl/fir-q15-stream/report.json
+            build/hdl/fir-q15-random/report.json
+            build/hdl/fir-q15-mutation/report.json
             build/hdl/lms/*.log
             build/hdl/lms/*.json
             blocks/block_05_fpga_hdl_flow/tb/*_vectors.txt
