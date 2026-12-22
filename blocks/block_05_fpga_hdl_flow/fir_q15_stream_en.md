@@ -35,7 +35,7 @@ The runner also checks that:
 - `practice/fir-q15/reference.py` matches the ties-to-even profile;
 - the unchanged `fir_iq_architectures.sv` matches the ties-up profile in 914 outputs and first differs from ties away from zero at a negative half LSB.
 
-The [simulation report](../../reports/fpga/fir-q15-stream-simulation.json) lists every Icarus Verilog configuration. Quick runs: [Verilator](../../reports/fpga/fir-q15-stream-simulation-verilator.json), [XSim](../../reports/fpga/fir-q15-stream-simulation-xsim.json). These are RTL simulation results, not board measurements.
+The [simulation report](../../reports/fpga/fir-q15-stream-simulation.json) lists every Icarus Verilog configuration. The [XSim](../../reports/fpga/fir-q15-stream-simulation-xsim.json) run is also complete; the [Verilator](../../reports/fpga/fir-q15-stream-simulation-verilator.json) run is `--quick`. These are RTL simulation results, not board measurements.
 
 The runner first replaces `report.json` with `INCOMPLETE` and stores `FAIL` with the reason after an error. A PASS from an earlier run therefore cannot remain.
 

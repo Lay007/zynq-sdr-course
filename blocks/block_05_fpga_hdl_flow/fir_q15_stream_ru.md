@@ -35,7 +35,7 @@ python tools/run_fir_q15_stream.py --artifacts-dir build/fir-q15-stream
 - `practice/fir-q15/reference.py` совпадает с профилем ties to even;
 - неизменённый `fir_iq_architectures.sv` совпадает с профилем ties up на 914 выходах и впервые отличается от ties away from zero на отрицательной половине LSB.
 
-В [отчёте о симуляции](../../reports/fpga/fir-q15-stream-simulation.json) перечислены все конфигурации Icarus Verilog. Сокращённые прогоны: [Verilator](../../reports/fpga/fir-q15-stream-simulation-verilator.json), [XSim](../../reports/fpga/fir-q15-stream-simulation-xsim.json). Это результаты симуляции RTL, а не измерения на плате.
+В [отчёте о симуляции](../../reports/fpga/fir-q15-stream-simulation.json) перечислены все конфигурации Icarus Verilog. Прогон в [XSim](../../reports/fpga/fir-q15-stream-simulation-xsim.json) тоже полный, в [Verilator](../../reports/fpga/fir-q15-stream-simulation-verilator.json) сокращённый (`--quick`). Это результаты симуляции RTL, а не измерения на плате.
 
 В начале работы скрипт записывает в `report.json` состояние `INCOMPLETE`, а после ошибки `FAIL` с причиной. Поэтому PASS от прошлого запуска не может остаться.
 
