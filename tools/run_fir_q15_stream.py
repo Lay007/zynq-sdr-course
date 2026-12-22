@@ -3,6 +3,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import csv
 import hashlib
 import importlib.util
@@ -81,29 +82,32 @@ def tool_version(simulator):
     return subprocess.run(command, capture_output=True, text=True, check=True).stdout.splitlines()[0]
 
 
-def simulate(simulator, work, config, vectors):
-    taps, arch, rounding, width = config
-    build = work / f"t{taps}_{ARCHS[arch]}_{ROUNDING[rounding]}_w{width}"
-    build.mkdir()
-    shutil.copyfile(vectors, build / "vectors.txt")
-    params = {"TAPS": taps, "ARCH": arch, "ROUNDING": rounding, "ACC_W": width}
-    top = "tb_fir_q15_stream"
+class BuildError(RuntimeError):
+    """The simulator did not accept the sources."""
+
+
+def run_bench(simulator, build, config, plusargs, rtl=RTL, bench=BENCH):
+    """Compile and run one testbench; return the fields of its DONE line and the log."""
+    params = dict(zip(("TAPS", "ARCH", "ROUNDING", "ACC_W"), config))
+    top = bench.stem
     if simulator == "iverilog":
         steps = [["iverilog", "-g2012", "-Wall", "-Wno-timescale", "-s", top,
                   *(f"-P{top}.{k}={v}" for k, v in params.items()),
-                  "-o", "sim.vvp", str(RTL), str(BENCH)],
-                 ["vvp", "sim.vvp", "+count_mismatches"]]
+                  "-o", "sim.vvp", str(rtl), str(bench)],
+                 ["vvp", "sim.vvp", *(f"+{a}" for a in plusargs)]]
     elif simulator == "verilator":
         steps = [["verilator", "--binary", "--timing", "-CFLAGS", "-O0", "-Wno-fatal", "-Wno-WIDTH", "--top-module", top,
-                  *(f"-G{k}={v}" for k, v in params.items()), "-Mdir", "obj", str(RTL), str(BENCH)],
-                 [str(build / "obj" / f"V{top}"), "+count_mismatches"]]
+                  *(f"-G{k}={v}" for k, v in params.items()), "-Mdir", "obj", str(rtl), str(bench)],
+                 [str(build / "obj" / f"V{top}"), *(f"+{a}" for a in plusargs)]]
     else:
         # The Windows wrapper splits arguments at "=", so use an options file.
         (build / "xelab.f").write_text("".join(f'-generic_top "{k}={v}"\n' for k, v in params.items()),
                                        encoding="ascii")
-        steps = [["xvlog", "--sv", str(RTL), str(BENCH)],
+        # The same splitting affects plusargs with a value.
+        (build / "xsim.f").write_text("".join(f'-testplusarg "{a}"\n' for a in plusargs), encoding="ascii")
+        steps = [["xvlog", "--sv", str(rtl), str(bench)],
                  ["xelab", top, "-s", "sim", "--timescale", "1ns/1ps", "-f", "xelab.f"],
-                 ["xsim", "sim", "-R", "-testplusarg", "count_mismatches"]]
+                 ["xsim", "sim", "-R", "-f", "xsim.f"]]
     log = ""
     for step in steps:
         # Windows resolves vendor tools through PATH extensions.
@@ -112,13 +116,23 @@ def simulate(simulator, work, config, vectors):
         log += result.stdout + result.stderr
         (build / "log.txt").write_text(log, encoding="utf-8", newline="\n")
         if result.returncode:
-            raise RuntimeError(f"{build.name}: {step[0]} failed\n{log[-3000:]}")
+            kind = RuntimeError if step is steps[-1] else BuildError
+            raise kind(f"{build.name}: {step[0]} failed\n{log[-3000:]}")
     done = re.search(r"DONE (.*)", log)
     if not done or "Fatal" in log:
         raise RuntimeError(f"{build.name}: no completion record\n{log[-3000:]}")
     fields = {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)", done.group(1))}
-    if (fields["taps"], fields["arch"], fields["rounding"], fields["acc_w"]) != config:
+    if (fields["taps"], fields["arch"], fields["rounding"], fields["acc_w"]) != tuple(config):
         raise RuntimeError(f"{build.name}: simulated parameters differ")
+    return fields, log
+
+
+def simulate(simulator, work, config, vectors):
+    taps, arch, rounding, width = config
+    build = work / f"t{taps}_{ARCHS[arch]}_{ROUNDING[rounding]}_w{width}"
+    build.mkdir()
+    shutil.copyfile(vectors, build / "vectors.txt")
+    fields, log = run_bench(simulator, build, config, ["count_mismatches"])
     first = re.search(r"FIRST MISMATCH (.*)", log)
     return {**fields, "arch": ARCHS[arch], "rounding": ROUNDING[rounding],
             "first_mismatch": first.group(1).strip() if first else None}
@@ -213,6 +227,28 @@ def check_course_rtl(work, cases):
     return results
 
 
+def save_report(directory, text):
+    """Replace report.json in one step, so a reader never sees half of it."""
+    directory.mkdir(parents=True, exist_ok=True)
+    temporary = directory / "report.json.tmp"
+    temporary.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(temporary, directory / "report.json")
+
+
+@contextmanager
+def verdict(directory):
+    """Never leave the PASS of an earlier run beside a failed or stopped one."""
+    if not directory:
+        yield
+        return
+    save_report(directory, json.dumps({"status": "INCOMPLETE", "reason": "run started, no verdict"}) + "\n")
+    try:
+        yield
+    except (Exception, SystemExit) as error:
+        save_report(directory, json.dumps({"status": "FAIL", "reason": str(error)[:3000]}, indent=1) + "\n")
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--simulator", choices=("iverilog", "verilator", "xsim"), default="iverilog")
@@ -222,28 +258,26 @@ def main():
     parser.add_argument("--source", type=Path, help="cpp-dsp-showcase checkout to compare with the snapshot")
     parser.add_argument("--artifacts-dir", type=Path, help="keep logs and write report.json here")
     args = parser.parse_args()
-    lock, cases = load(args.source)
-    check_course_reference(cases)
-    selected = {n: c for n, c in cases.items() if not args.taps or len(c["taps"]) in args.taps}
-    if not selected:
-        parser.error("no vector case has the requested length")
-    with tempfile.TemporaryDirectory(prefix="fir-q15-") as temporary:
-        results = run(args.simulator, Path(temporary), selected, args.quick, args.jobs)
-        course = check_course_rtl(Path(temporary), cases) if args.simulator == "iverilog" else None
+    with verdict(args.artifacts_dir):
+        lock, cases = load(args.source)
+        check_course_reference(cases)
+        selected = {n: c for n, c in cases.items() if not args.taps or len(c["taps"]) in args.taps}
+        if not selected:
+            parser.error("no vector case has the requested length")
+        with tempfile.TemporaryDirectory(prefix="fir-q15-") as temporary:
+            results = run(args.simulator, Path(temporary), selected, args.quick, args.jobs)
+            course = check_course_rtl(Path(temporary), cases) if args.simulator == "iverilog" else None
         contract = [r for r in results if r["kind"] == "contract"]
         controls = [r for r in results if r["kind"] != "contract"]
         report = {"status": "PASS", "evidence_level": "RTL simulation",
                   "simulator": tool_version(args.simulator),
                   "vector_commit": lock["commit"], "rtl_sha256": digest(RTL), "testbench_sha256": digest(BENCH),
-                  "contract_outputs_compared": sum(r["compared"] for r in contract), "course_rtl": course,
-                  "results": results}
+                  "contract_outputs_compared": sum(r["compared"] for r in contract), "course_rtl": course}
         if args.artifacts_dir:
-            args.artifacts_dir.mkdir(parents=True, exist_ok=True)
             # One configuration per line keeps the report reviewable in a diff.
-            rows = ",\n  ".join(json.dumps(r) for r in report.pop("results"))
+            rows = ",\n  ".join(json.dumps(r) for r in results)
             head = json.dumps(report, indent=1).rstrip("}\n")
-            (args.artifacts_dir / "report.json").write_text(
-                f'{head},\n "results": [\n  {rows}\n ]\n}}\n', encoding="utf-8", newline="\n")
+            save_report(args.artifacts_dir, f'{head},\n "results": [\n  {rows}\n ]\n}}\n')
     print(f"PASS {report['simulator']}: {len(contract)} configurations, "
           f"{sum(r['compared'] for r in contract)} outputs exact; {len(controls)} negative controls, "
           f"{sum(r['mismatches'] > 0 for r in controls)} with mismatches, all as predicted")
