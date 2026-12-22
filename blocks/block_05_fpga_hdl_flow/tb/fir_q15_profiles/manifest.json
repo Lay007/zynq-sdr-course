@@ -1,0 +1,745 @@
+{
+ "schema": 1,
+ "generator": "generate_fir_profile_vectors.py",
+ "generator_version": "1.0.0",
+ "contract": {
+  "input": "signed Q1.15",
+  "coefficients": "signed Q1.15, tap[0] multiplies x[n]",
+  "accumulator": "exact integer, Q2.30 products",
+  "requantize": "once, after accumulation",
+  "saturation": [
+   -32768,
+   32767
+  ],
+  "initial_state": "zero",
+  "length": "inputs + taps - 1; x already contains the zero tail"
+ },
+ "profiles": {
+  "half_away": "nearest, ties away from zero (reference contract)",
+  "half_even": "nearest, ties to even",
+  "half_up": "nearest, ties toward positive infinity: floor(acc/2^15 + 1/2)",
+  "floor": "toward negative infinity: acc >> 15 without a rounding constant"
+ },
+ "cases": [
+  {
+   "name": "legacy_wide_sum",
+   "covers": "existing shared fir_q15 case",
+   "seed": null,
+   "taps": 4,
+   "inputs": 8,
+   "outputs": 11,
+   "ties": 0,
+   "saturated": 9,
+   "accumulator_bits_final": 34,
+   "accumulator_bits_partial": 34,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "d55eecfb2b9154a1540714723ecbf50fc7b7ef60b34cb31ccac613b4fd39b8db"
+  },
+  {
+   "name": "legacy_stream",
+   "covers": "existing shared fir_q15 case",
+   "seed": null,
+   "taps": 9,
+   "inputs": 67,
+   "outputs": 75,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 30,
+   "accumulator_bits_partial": 30,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 36
+   },
+   "sha256": "6629208be3d834bfefad31d55ae1dd8c8899b9f753c901493f79cbc4482302ac"
+  },
+  {
+   "name": "legacy_impulse",
+   "covers": "existing shared fir_q15 case",
+   "seed": null,
+   "taps": 3,
+   "inputs": 4,
+   "outputs": 6,
+   "ties": 1,
+   "saturated": 0,
+   "accumulator_bits_final": 30,
+   "accumulator_bits_partial": 30,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 3
+   },
+   "sha256": "f8edaf932d0acb2133ca035d6f121f2c5a19458cfe9c3691abfeac6fa92e5fe9"
+  },
+  {
+   "name": "legacy_signed",
+   "covers": "existing shared fir_q15 case",
+   "seed": null,
+   "taps": 3,
+   "inputs": 7,
+   "outputs": 9,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 31,
+   "accumulator_bits_partial": 31,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 1
+   },
+   "sha256": "5196aa56f60208cd944ec3258d91ecd0a0167cbebb80a80f6b6f5f1c32ebd45a"
+  },
+  {
+   "name": "legacy_ties",
+   "covers": "existing shared fir_q15 case",
+   "seed": null,
+   "taps": 1,
+   "inputs": 6,
+   "outputs": 6,
+   "ties": 5,
+   "saturated": 0,
+   "accumulator_bits_final": 30,
+   "accumulator_bits_partial": 30,
+   "differs_from_half_away": {
+    "half_even": 2,
+    "half_up": 2,
+    "floor": 3
+   },
+   "sha256": "c51c72b354c4918a8808b33a01ae2aaaf62053a4eb3641ec847b3de88464c0cf"
+  },
+  {
+   "name": "legacy_saturation",
+   "covers": "existing shared fir_q15 case",
+   "seed": null,
+   "taps": 2,
+   "inputs": 4,
+   "outputs": 5,
+   "ties": 0,
+   "saturated": 2,
+   "accumulator_bits_final": 32,
+   "accumulator_bits_partial": 32,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "56db196d0a43d2a1023b823b32dc53045f965310e568afa6a5b78a3d3c45c989"
+  },
+  {
+   "name": "legacy_negative_taps",
+   "covers": "existing shared fir_q15 case",
+   "seed": null,
+   "taps": 2,
+   "inputs": 4,
+   "outputs": 5,
+   "ties": 0,
+   "saturated": 1,
+   "accumulator_bits_final": 32,
+   "accumulator_bits_partial": 32,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "b6b34c831e796a18d4785a56054344919882d15391fdf6917fa22e6d0de219c1"
+  },
+  {
+   "name": "impulse",
+   "covers": "impulse, tap order",
+   "seed": null,
+   "taps": 9,
+   "inputs": 19,
+   "outputs": 27,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 29,
+   "accumulator_bits_partial": 29,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 6
+   },
+   "sha256": "9cb4fb87c09b0fc67c79cdecddd19f7507062c2e1e5ba66e836cd64935be3bc7"
+  },
+  {
+   "name": "step",
+   "covers": "step, 31 taps",
+   "seed": null,
+   "taps": 31,
+   "inputs": 80,
+   "outputs": 110,
+   "ties": 28,
+   "saturated": 0,
+   "accumulator_bits_final": 31,
+   "accumulator_bits_partial": 31,
+   "differs_from_half_away": {
+    "half_even": 18,
+    "half_up": 6,
+    "floor": 22
+   },
+   "sha256": "8c50fb860dcb0ee200faef6d2a249e5674620991d461c34980efe2361e00765b"
+  },
+  {
+   "name": "dc_positive",
+   "covers": "positive DC, 31 taps",
+   "seed": null,
+   "taps": 31,
+   "inputs": 64,
+   "outputs": 94,
+   "ties": 0,
+   "saturated": 52,
+   "accumulator_bits_final": 32,
+   "accumulator_bits_partial": 32,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 12
+   },
+   "sha256": "3207d6c11656f2868f97a577bc7de2e423a140fdaadb2c0d84bb5cd7170165de"
+  },
+  {
+   "name": "dc_negative",
+   "covers": "negative DC, 31 taps",
+   "seed": null,
+   "taps": 31,
+   "inputs": 64,
+   "outputs": 94,
+   "ties": 0,
+   "saturated": 52,
+   "accumulator_bits_final": 32,
+   "accumulator_bits_partial": 32,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "114f7486c3c1c7ac74b85473035af052220d3dfb9a4f111e0580a150647d62fa"
+  },
+  {
+   "name": "tone",
+   "covers": "single tone, 31 taps",
+   "seed": null,
+   "taps": 31,
+   "inputs": 300,
+   "outputs": 330,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 31,
+   "accumulator_bits_partial": 31,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 168
+   },
+   "sha256": "93bec095a74c372b42a94e0a9daea7eaca440e0af2c1b5fc388717c90d95d177"
+  },
+  {
+   "name": "two_tone",
+   "covers": "two tones, 31 taps",
+   "seed": null,
+   "taps": 31,
+   "inputs": 523,
+   "outputs": 553,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 30,
+   "accumulator_bits_partial": 30,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 273
+   },
+   "sha256": "03bb5bb803482adb63df2c8c6fa11a4f998b98b5efda26c111ec7b9c93297ad7"
+  },
+  {
+   "name": "random_1",
+   "covers": "deterministic random signal and taps",
+   "seed": 83906561,
+   "taps": 1,
+   "inputs": 40,
+   "outputs": 40,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 29,
+   "accumulator_bits_partial": 29,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 15
+   },
+   "sha256": "2caf44ba5b17b979b6674c645d98cb1c84fbff44d173eafeebc8d83e070120f1"
+  },
+  {
+   "name": "random_2",
+   "covers": "deterministic random signal and taps",
+   "seed": 83906562,
+   "taps": 2,
+   "inputs": 41,
+   "outputs": 42,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 29,
+   "accumulator_bits_partial": 29,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 21
+   },
+   "sha256": "4e3667664407b4662cc1187fe4f74af706ddfb4eb037154eaa87aebfbd7b2890"
+  },
+  {
+   "name": "random_3",
+   "covers": "deterministic random signal and taps",
+   "seed": 83906563,
+   "taps": 3,
+   "inputs": 50,
+   "outputs": 52,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 30,
+   "accumulator_bits_partial": 30,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 26
+   },
+   "sha256": "360d1ed5272fcf77d1e20ca5eb4e861b37d8b09f799b8f4387adb20c7575d5f1"
+  },
+  {
+   "name": "random_4",
+   "covers": "deterministic random signal and taps",
+   "seed": 83906564,
+   "taps": 4,
+   "inputs": 97,
+   "outputs": 100,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 31,
+   "accumulator_bits_partial": 31,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 53
+   },
+   "sha256": "4837ebeafddb0097c0376b95f7b83fe709b9a185e174c99662758b6a1b8f7178"
+  },
+  {
+   "name": "random_9",
+   "covers": "deterministic random signal and taps",
+   "seed": 83906569,
+   "taps": 9,
+   "inputs": 131,
+   "outputs": 139,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 31,
+   "accumulator_bits_partial": 31,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 76
+   },
+   "sha256": "416d8f8053d9ee9d0272590baacb0c622f2f20d4372ccae3d4d3b428dbcd30d2"
+  },
+  {
+   "name": "random_31",
+   "covers": "deterministic random signal and taps",
+   "seed": 83906591,
+   "taps": 31,
+   "inputs": 300,
+   "outputs": 330,
+   "ties": 0,
+   "saturated": 1,
+   "accumulator_bits_final": 32,
+   "accumulator_bits_partial": 32,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 141
+   },
+   "sha256": "51630cfddfa2a946d0beaedc9e8d97f555de86f55197bab96bb2a615f3344424"
+  },
+  {
+   "name": "random_63",
+   "covers": "deterministic random signal and taps",
+   "seed": 83906623,
+   "taps": 63,
+   "inputs": 150,
+   "outputs": 212,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 31,
+   "accumulator_bits_partial": 32,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 111
+   },
+   "sha256": "2fb047f4dbe09ed87a2e5a58158eabc72d98de8f6fb7c750167285aa2bee9484"
+  },
+  {
+   "name": "random_127",
+   "covers": "deterministic random signal and taps",
+   "seed": 83906687,
+   "taps": 127,
+   "inputs": 300,
+   "outputs": 426,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 31,
+   "accumulator_bits_partial": 31,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 224
+   },
+   "sha256": "d3b3e5c5d681b74cb515feef227913eddd15d8cee3963d65ee0c54cc5e904e81"
+  },
+  {
+   "name": "random_lowpass",
+   "covers": "random signal, 31 taps",
+   "seed": 83909169,
+   "taps": 31,
+   "inputs": 300,
+   "outputs": 330,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 31,
+   "accumulator_bits_partial": 31,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 159
+   },
+   "sha256": "d149ae73b591ec8e3bcec66be7e246218faeb4384ba3ba7b12b62acc6b9e60ad"
+  },
+  {
+   "name": "alternating",
+   "covers": "alternating full scale",
+   "seed": null,
+   "taps": 9,
+   "inputs": 80,
+   "outputs": 88,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 29,
+   "accumulator_bits_partial": 30,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 82
+   },
+   "sha256": "283cc141354b07242a004d5a4859cf7e2136d7b214c6b8363cb62baa1e9e859d"
+  },
+  {
+   "name": "alternating_rails",
+   "covers": "alternating full scale onto both rails",
+   "seed": null,
+   "taps": 9,
+   "inputs": 40,
+   "outputs": 48,
+   "ties": 0,
+   "saturated": 46,
+   "accumulator_bits_final": 35,
+   "accumulator_bits_partial": 35,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "3bc6f1e4f6f025d7035d33728abccc337b6af8806c18ed754a8e81f535c6856d"
+  },
+  {
+   "name": "saturate_positive",
+   "covers": "positive saturation",
+   "seed": null,
+   "taps": 4,
+   "inputs": 12,
+   "outputs": 15,
+   "ties": 0,
+   "saturated": 13,
+   "accumulator_bits_final": 33,
+   "accumulator_bits_partial": 33,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "bfe68b947b0f00e5e92eec5d7c2e144b6444224ddd34838b6d65ddc866016ec4"
+  },
+  {
+   "name": "saturate_negative",
+   "covers": "negative saturation",
+   "seed": null,
+   "taps": 4,
+   "inputs": 12,
+   "outputs": 15,
+   "ties": 0,
+   "saturated": 13,
+   "accumulator_bits_final": 33,
+   "accumulator_bits_partial": 33,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "90f25ab17b9dcf088e0d19f48618d9c021840569c9893a00b1ff771ed095114f"
+  },
+  {
+   "name": "half_lsb",
+   "covers": "half-LSB ties of both signs",
+   "seed": null,
+   "taps": 1,
+   "inputs": 85,
+   "outputs": 85,
+   "ties": 44,
+   "saturated": 0,
+   "accumulator_bits_final": 30,
+   "accumulator_bits_partial": 30,
+   "differs_from_half_away": {
+    "half_even": 22,
+    "half_up": 22,
+    "floor": 22
+   },
+   "sha256": "9a9338c0d4dd038b3ec16d781837a1c7030df6080cec930f2249509bd393362a"
+  },
+  {
+   "name": "half_lsb_near",
+   "covers": "one accumulator count around a tie",
+   "seed": null,
+   "taps": 2,
+   "inputs": 96,
+   "outputs": 97,
+   "ties": 1,
+   "saturated": 0,
+   "accumulator_bits_final": 20,
+   "accumulator_bits_partial": 20,
+   "differs_from_half_away": {
+    "half_even": 1,
+    "half_up": 0,
+    "floor": 60
+   },
+   "sha256": "6e87760677485b90f2e33f931158ad8e83ae596949dd9d10f906eec52b5f48cb"
+  },
+  {
+   "name": "rail_ties",
+   "covers": "ties exactly at both saturation rails",
+   "seed": null,
+   "taps": 3,
+   "inputs": 15,
+   "outputs": 17,
+   "ties": 8,
+   "saturated": 2,
+   "accumulator_bits_final": 32,
+   "accumulator_bits_partial": 32,
+   "differs_from_half_away": {
+    "half_even": 4,
+    "half_up": 3,
+    "floor": 3
+   },
+   "sha256": "12cd575db9af7909aa0022b978e3bd5832f9037b346f562b656ae0fd413a73f1"
+  },
+  {
+   "name": "ties_dense",
+   "covers": "course taps: one result in eight is a tie",
+   "seed": 83909380,
+   "taps": 4,
+   "inputs": 400,
+   "outputs": 403,
+   "ties": 47,
+   "saturated": 0,
+   "accumulator_bits_final": 31,
+   "accumulator_bits_partial": 31,
+   "differs_from_half_away": {
+    "half_even": 20,
+    "half_up": 30,
+    "floor": 162
+   },
+   "sha256": "71f04ce77ce654a0ba45f31c5f9f156fe1ee971266c16ce3201f398361cacf19"
+  },
+  {
+   "name": "accumulator_max_31",
+   "covers": "accumulator stress, +31*2^30",
+   "seed": null,
+   "taps": 31,
+   "inputs": 40,
+   "outputs": 70,
+   "ties": 0,
+   "saturated": 70,
+   "accumulator_bits_final": 36,
+   "accumulator_bits_partial": 36,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "0006af44f55a7f273d2793f3f5282d6f585977f6643f6f125fc19b8c09437fd0"
+  },
+  {
+   "name": "accumulator_max_63",
+   "covers": "accumulator stress, +63*2^30",
+   "seed": null,
+   "taps": 63,
+   "inputs": 72,
+   "outputs": 134,
+   "ties": 0,
+   "saturated": 134,
+   "accumulator_bits_final": 37,
+   "accumulator_bits_partial": 37,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "587acb6ebd42082672395cbe6f68eef60d0f15b6fa1446ec31c6e38f8761fe6b"
+  },
+  {
+   "name": "accumulator_max_127",
+   "covers": "accumulator stress, +127*2^30",
+   "seed": null,
+   "taps": 127,
+   "inputs": 136,
+   "outputs": 262,
+   "ties": 0,
+   "saturated": 262,
+   "accumulator_bits_final": 38,
+   "accumulator_bits_partial": 38,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "49cf7adb9c1a16cf7302805b097537536d8a31579f19dbe02fc9887662b9f1e2"
+  },
+  {
+   "name": "accumulator_min_127",
+   "covers": "accumulator stress, negative end",
+   "seed": null,
+   "taps": 127,
+   "inputs": 140,
+   "outputs": 266,
+   "ties": 0,
+   "saturated": 264,
+   "accumulator_bits_final": 38,
+   "accumulator_bits_partial": 38,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "a1c0820650751b9b79c6bf80035f235d5f67f7a553de181c8f8acd136c175e02"
+  },
+  {
+   "name": "cancellation",
+   "covers": "small result after +63*2^30 partial sum",
+   "seed": null,
+   "taps": 127,
+   "inputs": 140,
+   "outputs": 266,
+   "ties": 0,
+   "saturated": 248,
+   "accumulator_bits_final": 37,
+   "accumulator_bits_partial": 37,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "8ac740aaf31b74ffb9a0f0f8a04dd3c4f3b3b33647ec02eff3a3a3eb9766a163"
+  },
+  {
+   "name": "block_boundary",
+   "covers": "events at block boundaries",
+   "seed": null,
+   "taps": 9,
+   "inputs": 270,
+   "outputs": 278,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 30,
+   "accumulator_bits_partial": 30,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 38
+   },
+   "sha256": "3f09218fef89d09cf15d72eb6580711ca59cb1b0f6f3ebb34cc982f4e3d4beca"
+  },
+  {
+   "name": "zero_input",
+   "covers": "zero input",
+   "seed": null,
+   "taps": 31,
+   "inputs": 40,
+   "outputs": 70,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 1,
+   "accumulator_bits_partial": 1,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "3e83ce4e5b53f16f11de3a13491caa44619948e80ed098a6ebb4c8edea7f1f2b"
+  },
+  {
+   "name": "zero_taps",
+   "covers": "zero coefficients",
+   "seed": null,
+   "taps": 9,
+   "inputs": 40,
+   "outputs": 48,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 1,
+   "accumulator_bits_partial": 1,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "82367a6f528da552cb30fbb66c9788ada94e5f8cf2153e40f6db01ad0d3eda2f"
+  },
+  {
+   "name": "endpoint",
+   "covers": "-32768 * -32768",
+   "seed": null,
+   "taps": 1,
+   "inputs": 6,
+   "outputs": 6,
+   "ties": 0,
+   "saturated": 2,
+   "accumulator_bits_final": 32,
+   "accumulator_bits_partial": 32,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 0
+   },
+   "sha256": "0133450c61972f71c0520821ddf1b041cc358a332c9cfb1689955c105489466d"
+  },
+  {
+   "name": "short_input",
+   "covers": "input shorter than the filter",
+   "seed": null,
+   "taps": 31,
+   "inputs": 2,
+   "outputs": 32,
+   "ties": 0,
+   "saturated": 0,
+   "accumulator_bits_final": 28,
+   "accumulator_bits_partial": 30,
+   "differs_from_half_away": {
+    "half_even": 0,
+    "half_up": 0,
+    "floor": 13
+   },
+   "sha256": "bbcf7f57f6613c8cda5426c60f7fe4a9e7e0ddc9f7801c1be7e8ad658fcb463b"
+  }
+ ]
+}
