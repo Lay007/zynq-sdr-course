@@ -65,3 +65,25 @@ python tools/run_fir_q15_vivado.py build/fir-q15-vivado --vivado vivado --jobs 2
 Vivado 2020.1, `xc7z020clg400-2`, 10 ns clock, zero external delays: [table](../../reports/fpga/fir-q15-stream-table.md), [JSON](../../reports/fpga/fir-q15-stream.json).
 
 The folded and pipelined variants meet setup at 4, 31 and 127 taps. The parallel schedule fails at all three lengths because the multipliers and the entire sum share one clock. All variants have hold violations at the inputs in this zero-delay model, so the results do not establish full timing closure. In the pipeline, one enable controls every stage; at 127 taps that net sets the critical path.
+
+## State and next hardware experiment
+
+Updated 2026-12-23. This module is the FPGA part of [Experiment 005](https://github.com/Lay007/embedded-dsp/blob/feat/exp005-bit-exact-fir/experiments/005_bit_exact_fir/status.md), which checks one FIR contract in C, C++, CMSIS-DSP and RTL.
+
+| Level | State |
+| --- | --- |
+| RTL simulation | PASS in Icarus and XSim with all configurations, in Verilator with the reduced set |
+| Questa | not run, no valid license on the test computer |
+| Out-of-context routing | setup met by 15 of 18 variants, the parallel schedule fails at 4, 31 and 127 taps |
+| Hold, real I/O delays, complete design | **not shown** |
+| Board | **not run** |
+
+Next experiment, one question: does the filter in the fabric return exactly the vectors at a clock for which setup and hold are closed?
+
+1. Build a wrapper with registered inputs and outputs, so that no path depends on assumed external delays. An AXI4-Stream connection to a DMA, as in the OFDM loopback of Lab 8.14, is a candidate and has not been designed for this filter.
+2. Start with the folded and the pipelined schedule at 31 taps and 100 MHz. The parallel one is kept as the example that misses timing.
+3. Route the complete design. Accept it only with nonnegative setup **and** hold slack and no unconstrained paths.
+4. Send the vectors through the board and compare every output. One difference is a failure; expected values are not changed.
+5. Measure latency and interval with a counter in the fabric. Report transfer time to and from the processor separately.
+
+Only then a comparison with the STM32F767 makes sense. It must name the same contract, taps and sample rate, include the transfer overhead and keep out-of-context figures apart from board results.

@@ -31,4 +31,13 @@ python tools/run_local_ci.py --quick
 
 Choose checks relevant to the changed files. For docs-only edits, use the strict docs build when the environment supports it. In a final report or PR, list commands actually run, outcomes, limitations and the changed files.
 
+## Start and end of a work session
+
+Assume that no earlier conversation is available. The documents hold the state.
+
+1. Run `git status`, `git log -5` and `git fetch`. The checkout can contain local captures and test leftovers that you did not create; do not delete or stage them.
+2. Read the [course status](docs/status.md) for the blocks and the [hardware validation backlog](docs/hardware-validation-backlog.md) for open board tasks. For the shared Q1.15 FIR, read [state and next hardware experiment](blocks/block_05_fpga_hdl_flow/fir_q15_stream_en.md#state-and-next-hardware-experiment).
+3. The FIR vectors in `blocks/block_05_fpga_hdl_flow/tb/fir_q15_profiles` are a locked copy from cpp-dsp-showcase. Do not edit them here.
+4. After significant work, update the page that holds the state in both languages. Record the evidence level, limits, open questions and one next step.
+
 For GitHub Wiki changes, edit tracked sources under `wiki/`. Wiki publication is a separate maintainer operation using `python tools/publish_wiki.py`; do not silently publish or overwrite unrelated Wiki pages.

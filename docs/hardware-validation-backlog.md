@@ -11,6 +11,7 @@ This page separates documentation work from tasks that require real hardware acc
 | P2 | #29 | Extend AD9363 gain table | 915 MHz relative sweeps and the two-board large-signal boundary are measured; add passive-path calibration and other frequencies |
 | P2 | #58 | AGC gain-transition phase experiment | gain-step amplitude/phase transients and the modem BER under AGC (re-measured after the pkill fix) are measured on two boards (`reports/hardware/ad9361-agc-transient-20261014.md`); still needed: steps synchronised to frames, and a common-reference or single-board setup to resolve the slow-attack phase step |
 | P2 | #25/#26 | Add final hardware report | report page, figures, limitations |
+| P1 | none | Run the shared Q1.15 FIR on the Zynq-7020 | complete design with closed setup and hold, captured outputs equal to the vectors; plan in `blocks/block_05_fpga_hdl_flow/fir_q15_stream_en.md`, section "State and next hardware experiment" |
 
 ## Priority non-hardware follow-up
 
