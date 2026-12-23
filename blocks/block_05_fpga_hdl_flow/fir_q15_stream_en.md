@@ -50,7 +50,7 @@ python tools/run_fir_q15_scoreboard.py --mutation --artifacts-dir build/fir-q15-
 
 Random resets hide defects of a full history. The folded schedule needs 131 clocks per sample at 127 taps, and 20,000 random clocks accepted 120 to 135 samples in total, split by resets. A copy that dropped the last coefficient passed with all three seeds. Each run therefore starts with a directed phase: 2 × TAPS + 4 samples without a reset, a small filter with a large oldest tap, random output stalls and a drain. The write pointer passes every address at least twice. The counter `oldest_visible` holds the checked outputs that would differ without the oldest coefficient; the run fails if there are fewer than TAPS. The number of accepted samples alone would not show this.
 
-The [Icarus run](../../reports/fpga/fir-q15-stream-random.json) covers 1, 2, 4, 9, 31 and 127 taps, three schedules and three seeds. Runs with one seed in [Verilator](../../reports/fpga/fir-q15-stream-random-verilator.json) and [XSim](../../reports/fpga/fir-q15-stream-random-xsim.json) give the same counters. Separate runs marked `protocol violations` withdraw or change a waiting sample. The outputs still match the accepted samples, but the contract does not promise this.
+The [Icarus run](../../reports/fpga/fir-q15-stream-random.json) covers 1, 2, 4, 9, 31 and 127 taps, three schedules and three seeds. Runs with one seed in [Verilator](../../reports/fpga/fir-q15-stream-random-verilator.json) and [XSim](../../reports/fpga/fir-q15-stream-random-xsim.json) give the same counters in the configurations they share; XSim did not run 2 and 127 taps, Verilator did not run 2. Separate runs marked `protocol violations` withdraw or change a waiting sample. The outputs still match the accepted samples, but the contract does not promise this.
 
 The [mutation report](../../reports/fpga/fir-q15-stream-mutation.json) lists eleven changes to temporary RTL copies. Ten are defects, and both testbenches detect each of them. `SV11` drops the oldest coefficient and runs at 31 and 127 taps. `SV6` is equivalent to the original logic and is excluded from the score.
 
@@ -85,5 +85,7 @@ Next experiment, one question: does the filter in the fabric return exactly the 
 3. Route the complete design. Accept it only with nonnegative setup **and** hold slack and no unconstrained paths.
 4. Send the vectors through the board and compare every output. One difference is a failure; expected values are not changed.
 5. Measure latency and interval with a counter in the fabric. Report transfer time to and from the processor separately.
+
+Still open and to be decided in the plan of that experiment: which of the Zynq-7020 boards is used, how the coefficients are loaded, which vector cases are sent, and the Vivado version (the figures above come from 2020.1, the OFDM board image from 2021.1).
 
 Only then a comparison with the STM32F767 makes sense. It must name the same contract, taps and sample rate, include the transfer overhead and keep out-of-context figures apart from board results.
